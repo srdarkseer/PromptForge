@@ -145,11 +145,41 @@ class AnthropicProvider(LLMProvider):
 
     def _build_prompt(self, prompt_content: Dict[str, Any], input_data: Dict[str, Any]) -> str:
         template = prompt_content.get("template", "")
-        variables = prompt_content.get("variables", {})
+        variables = prompt_content.get("variables", [])
+        
+        # Variables can be a list of names or a dict - handle both
+        if isinstance(variables, list):
+            # Variables is a list of variable names, use input_data for values
+            var_dict = {}
+            for var_name in variables:
+                if var_name in input_data:
+                    var_dict[var_name] = input_data[var_name]
+            # Merge with any other input_data keys
+            all_data = {**var_dict, **input_data}
+        elif isinstance(variables, dict):
+            # Variables is a dict, merge with input_data
+            all_data = {**variables, **input_data}
+        else:
+            # Just use input_data
+            all_data = input_data
+
+        def format_value(value: Any) -> str:
+            """Format a value for template replacement."""
+            if isinstance(value, list):
+                # Format list as bullet points or comma-separated
+                if all(isinstance(item, str) for item in value):
+                    return "\n".join(f"- {item}" for item in value)
+                return ", ".join(str(item) for item in value)
+            elif isinstance(value, dict):
+                # Format dict as key-value pairs
+                return "\n".join(f"{k}: {v}" for k, v in value.items())
+            else:
+                return str(value)
 
         prompt = template
-        for key, value in {**variables, **input_data}.items():
-            prompt = prompt.replace(f"{{{{{key}}}}}", str(value))
+        for key, value in all_data.items():
+            formatted_value = format_value(value)
+            prompt = prompt.replace(f"{{{{{key}}}}}", formatted_value)
 
         return prompt
 
@@ -205,11 +235,41 @@ class MistralProvider(LLMProvider):
 
     def _build_prompt(self, prompt_content: Dict[str, Any], input_data: Dict[str, Any]) -> str:
         template = prompt_content.get("template", "")
-        variables = prompt_content.get("variables", {})
+        variables = prompt_content.get("variables", [])
+        
+        # Variables can be a list of names or a dict - handle both
+        if isinstance(variables, list):
+            # Variables is a list of variable names, use input_data for values
+            var_dict = {}
+            for var_name in variables:
+                if var_name in input_data:
+                    var_dict[var_name] = input_data[var_name]
+            # Merge with any other input_data keys
+            all_data = {**var_dict, **input_data}
+        elif isinstance(variables, dict):
+            # Variables is a dict, merge with input_data
+            all_data = {**variables, **input_data}
+        else:
+            # Just use input_data
+            all_data = input_data
+
+        def format_value(value: Any) -> str:
+            """Format a value for template replacement."""
+            if isinstance(value, list):
+                # Format list as bullet points or comma-separated
+                if all(isinstance(item, str) for item in value):
+                    return "\n".join(f"- {item}" for item in value)
+                return ", ".join(str(item) for item in value)
+            elif isinstance(value, dict):
+                # Format dict as key-value pairs
+                return "\n".join(f"{k}: {v}" for k, v in value.items())
+            else:
+                return str(value)
 
         prompt = template
-        for key, value in {**variables, **input_data}.items():
-            prompt = prompt.replace(f"{{{{{key}}}}}", str(value))
+        for key, value in all_data.items():
+            formatted_value = format_value(value)
+            prompt = prompt.replace(f"{{{{{key}}}}}", formatted_value)
 
         return prompt
 
@@ -259,11 +319,41 @@ class GeminiProvider(LLMProvider):
 
     def _build_prompt(self, prompt_content: Dict[str, Any], input_data: Dict[str, Any]) -> str:
         template = prompt_content.get("template", "")
-        variables = prompt_content.get("variables", {})
+        variables = prompt_content.get("variables", [])
+        
+        # Variables can be a list of names or a dict - handle both
+        if isinstance(variables, list):
+            # Variables is a list of variable names, use input_data for values
+            var_dict = {}
+            for var_name in variables:
+                if var_name in input_data:
+                    var_dict[var_name] = input_data[var_name]
+            # Merge with any other input_data keys
+            all_data = {**var_dict, **input_data}
+        elif isinstance(variables, dict):
+            # Variables is a dict, merge with input_data
+            all_data = {**variables, **input_data}
+        else:
+            # Just use input_data
+            all_data = input_data
+
+        def format_value(value: Any) -> str:
+            """Format a value for template replacement."""
+            if isinstance(value, list):
+                # Format list as bullet points or comma-separated
+                if all(isinstance(item, str) for item in value):
+                    return "\n".join(f"- {item}" for item in value)
+                return ", ".join(str(item) for item in value)
+            elif isinstance(value, dict):
+                # Format dict as key-value pairs
+                return "\n".join(f"{k}: {v}" for k, v in value.items())
+            else:
+                return str(value)
 
         prompt = template
-        for key, value in {**variables, **input_data}.items():
-            prompt = prompt.replace(f"{{{{{key}}}}}", str(value))
+        for key, value in all_data.items():
+            formatted_value = format_value(value)
+            prompt = prompt.replace(f"{{{{{key}}}}}", formatted_value)
 
         return prompt
 
