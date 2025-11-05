@@ -249,6 +249,40 @@ app.get("/api/test-runs/:id", async (req, res) => {
   }
 })
 
+app.patch("/api/test-runs/:id", async (req, res) => {
+  try {
+    const { status, output, metrics, error, completedAt } = req.body
+    const testRunId = req.params.id
+
+    const updateData: any = {}
+    if (status) updateData.status = status
+    if (output) updateData.output = output
+    if (metrics) updateData.metrics = metrics
+    if (error) updateData.error = error
+    if (completedAt) updateData.completedAt = new Date(completedAt * 1000)
+
+    const testRun = await prisma.testRun.update({
+      where: { id: testRunId },
+      data: updateData,
+      include: {
+        prompt: true,
+        user: {
+          select: {
+            id: true,
+            email: true,
+            name: true,
+          },
+        },
+      },
+    })
+
+    res.json(testRun)
+  } catch (error) {
+    console.error("Error updating test run:", error)
+    res.status(500).json({ error: "Internal server error" })
+  }
+})
+
 const PORT = process.env.PORT || 4000
 
 app.listen(PORT, () => {
