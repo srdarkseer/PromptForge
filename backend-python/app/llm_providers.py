@@ -276,7 +276,10 @@ class MistralProvider(LLMProvider):
 
 class GeminiProvider(LLMProvider):
     def __init__(self):
-        genai.configure(api_key=os.getenv("GOOGLE_API_KEY"))
+        api_key = os.getenv("GOOGLE_API_KEY")
+        if not api_key:
+            raise ValueError("GOOGLE_API_KEY environment variable is not set")
+        genai.configure(api_key=api_key)
         self.default_model = "gemini-pro"
 
     def execute(
@@ -288,19 +291,64 @@ class GeminiProvider(LLMProvider):
         max_tokens: Optional[int] = None,
     ) -> Dict[str, Any]:
         prompt_text = self._build_prompt(prompt_content, input_data)
+        model_name = model or self.default_model
 
-        model_instance = genai.GenerativeModel(model or self.default_model)
-        response = model_instance.generate_content(
-            prompt_text,
-            generation_config={
-                "temperature": temperature,
-                "max_output_tokens": max_tokens,
-            },
-        )
+        # Check API version and use appropriate method
+        if hasattr(genai, 'GenerativeModel'):
+            # New API (v0.3.0+)
+            try:
+                model_instance = genai.GenerativeModel(model_name)
+                generation_config = {}
+                if temperature is not None:
+                    generation_config["temperature"] = temperature
+                if max_tokens is not None:
+                    generation_config["max_output_tokens"] = max_tokens
+                
+                response = model_instance.generate_content(
+                    prompt_text,
+                    generation_config=generation_config if generation_config else None,
+                )
+                
+                # Extract text from response
+                if hasattr(response, 'text'):
+                    content = response.text
+                elif hasattr(response, 'candidates') and len(response.candidates) > 0:
+                    content = response.candidates[0].content.parts[0].text
+                else:
+                    content = str(response)
+            except Exception as e:
+                raise ValueError(f"Failed to generate content with Gemini (new API): {str(e)}")
+        elif hasattr(genai, 'generate_text'):
+            # Old API (v0.2.x) - use generate_text
+            try:
+                config = {
+                    "temperature": temperature,
+                }
+                if max_tokens is not None:
+                    config["max_output_tokens"] = max_tokens
+                
+                response = genai.generate_text(
+                    model=model_name,
+                    prompt=prompt_text,
+                    temperature=temperature,
+                    max_output_tokens=max_tokens,
+                )
+                
+                # Extract text from response
+                if hasattr(response, 'result'):
+                    content = response.result
+                elif hasattr(response, 'output'):
+                    content = response.output
+                else:
+                    content = str(response)
+            except Exception as e:
+                raise ValueError(f"Failed to generate content with Gemini (old API): {str(e)}")
+        else:
+            raise ValueError("Unsupported google-generativeai version. Please upgrade to >=0.3.0")
 
         return {
-            "content": response.text,
-            "model": model or self.default_model,
+            "content": content,
+            "model": model_name,
             "usage": {},  # Gemini doesn't provide detailed usage in the same way
         }
 
