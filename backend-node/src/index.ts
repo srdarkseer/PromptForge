@@ -320,6 +320,32 @@ app.get("/api/test-runs/:id", async (req, res) => {
 app.patch("/api/test-runs/:id", async (req, res) => {
   try {
     const { status, output, metrics, error, completedAt } = req.body
+
+    const updateData: any = {}
+    if (status) updateData.status = status
+    if (output !== undefined) updateData.output = output
+    if (metrics !== undefined) updateData.metrics = metrics
+    if (error !== undefined) updateData.error = error
+    if (completedAt) updateData.completedAt = new Date(completedAt * 1000)
+
+    const testRun = await prisma.testRun.update({
+      where: { id: req.params.id },
+      data: updateData,
+      include: {
+        prompt: true,
+      },
+    })
+
+    res.json(testRun)
+  } catch (error) {
+    console.error("Error updating test run:", error)
+    res.status(500).json({ error: "Internal server error" })
+  }
+})
+
+app.patch("/api/test-runs/:id", async (req, res) => {
+  try {
+    const { status, output, metrics, error, completedAt } = req.body
     const testRunId = req.params.id
 
     const updateData: any = {}

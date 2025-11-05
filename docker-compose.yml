@@ -48,6 +48,7 @@ services:
       - NEXTAUTH_URL=${NEXTAUTH_URL:-http://localhost:3000}
       - REDIS_URL=redis://redis:6379
       - PYTHON_API_URL=http://backend-python:8000
+      - NODE_BACKEND_URL=http://backend-node:4000
     volumes:
       - ./backend-node:/app
       - /app/node_modules
