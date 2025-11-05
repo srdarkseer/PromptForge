@@ -49,7 +49,8 @@ def execute_prompt_task(
         self.update_state(state="PROGRESS", meta={"current": 10, "total": 100})
 
         # Initialize LLM provider
-        llm_provider = LLMProvider(provider=provider)
+        from app.llm_providers import get_provider
+        llm_provider = get_provider(provider)
 
         # Execute prompt
         self.update_state(state="PROGRESS", meta={"current": 30, "total": 100})
