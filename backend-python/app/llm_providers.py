@@ -280,7 +280,9 @@ class GeminiProvider(LLMProvider):
         if not api_key:
             raise ValueError("GOOGLE_API_KEY environment variable is not set")
         genai.configure(api_key=api_key)
-        self.default_model = "gemini-pro"
+        # Use a model that's available - check for Gemini 2.0/2.5 models
+        # User's API key has access to newer models
+        self.default_model = "models/gemini-2.0-flash"  # Fast and available model
 
     def execute(
         self,
@@ -293,10 +295,14 @@ class GeminiProvider(LLMProvider):
         prompt_text = self._build_prompt(prompt_content, input_data)
         model_name = model or self.default_model
 
-        # Check API version and use appropriate method
-        if hasattr(genai, 'GenerativeModel'):
-            # New API (v0.3.0+)
-            try:
+        # Use the new GenerativeModel API (v0.3.0+)
+        # Ensure model name has models/ prefix
+        if not model_name.startswith("models/"):
+            model_name = f"models/{model_name}"
+        
+        try:
+            # Try GenerativeModel first (new API - should be available in v0.8.5)
+            if hasattr(genai, 'GenerativeModel'):
                 model_instance = genai.GenerativeModel(model_name)
                 generation_config = {}
                 if temperature is not None:
@@ -316,16 +322,11 @@ class GeminiProvider(LLMProvider):
                     content = response.candidates[0].content.parts[0].text
                 else:
                     content = str(response)
-            except Exception as e:
-                raise ValueError(f"Failed to generate content with Gemini (new API): {str(e)}")
-        elif hasattr(genai, 'generate_text'):
-            # Old API (v0.2.x) - use generate_text
-            try:
-                config = {
-                    "temperature": temperature,
-                }
-                if max_tokens is not None:
-                    config["max_output_tokens"] = max_tokens
+            elif hasattr(genai, 'generate_text'):
+                # Old API (v0.2.x) - use generate_text as fallback
+                # Ensure model name has models/ prefix
+                if not model_name.startswith("models/"):
+                    model_name = f"models/{model_name}"
                 
                 response = genai.generate_text(
                     model=model_name,
@@ -341,10 +342,10 @@ class GeminiProvider(LLMProvider):
                     content = response.output
                 else:
                     content = str(response)
-            except Exception as e:
-                raise ValueError(f"Failed to generate content with Gemini (old API): {str(e)}")
-        else:
-            raise ValueError("Unsupported google-generativeai version. Please upgrade to >=0.3.0")
+            else:
+                raise ValueError("Unsupported google-generativeai version. GenerativeModel not available. Please upgrade to >=0.3.0")
+        except Exception as e:
+            raise ValueError(f"Failed to generate content with Gemini: {str(e)}")
 
         return {
             "content": content,
