@@ -5,7 +5,8 @@ This checklist outlines what you need to provide and configure to get PromptForg
 ## ✅ Prerequisites
 
 Make sure you have installed:
-- [ ] Node.js 18+ 
+
+- [ ] Node.js 18+
 - [ ] Python 3.11+
 - [ ] Docker & Docker Compose (for PostgreSQL and Redis)
 - [ ] Git
@@ -13,6 +14,7 @@ Make sure you have installed:
 ## 🔑 API Keys & Credentials (Required)
 
 ### LLM Provider API Keys
+
 You need at least ONE of these to test prompts:
 
 - [ ] **OpenAI API Key** - Get from https://platform.openai.com/api-keys
@@ -25,12 +27,14 @@ You need at least ONE of these to test prompts:
   - Required for: Gemini models
 
 ### OAuth Credentials (Optional - for social login)
+
 - [ ] **Google OAuth** - Client ID and Secret from Google Cloud Console
 - [ ] **GitHub OAuth** - Client ID and Secret from GitHub Developer Settings
 
 ## 📝 Configuration Steps
 
 ### 1. Install Dependencies
+
 ```bash
 make install
 # OR manually:
@@ -40,6 +44,7 @@ make install
 ```
 
 ### 2. Start Infrastructure Services
+
 ```bash
 make start-services
 # OR manually:
@@ -47,12 +52,14 @@ make start-services
 ```
 
 This starts:
+
 - PostgreSQL (port 5432)
 - Redis (port 6379)
 
 ### 3. Configure Environment Variables
 
 #### Frontend (`.env.local`)
+
 ```bash
 cd frontend
 cp .env.example .env.local
@@ -62,11 +69,13 @@ cp .env.example .env.local
 ```
 
 **Generate NEXTAUTH_SECRET:**
+
 ```bash
 openssl rand -base64 32
 ```
 
 #### Node.js Backend (`.env`)
+
 ```bash
 cd backend-node
 cp .env.example .env
@@ -77,6 +86,7 @@ cp .env.example .env
 ```
 
 #### Python Backend (`.env`)
+
 ```bash
 cd backend-python
 cp .env.example .env
@@ -87,6 +97,7 @@ cp .env.example .env
 ```
 
 ### 4. Set Up Database
+
 ```bash
 make setup-db
 # OR manually:
@@ -100,6 +111,7 @@ make setup-db
 You'll need **4 separate terminals**:
 
 **Terminal 1 - Frontend:**
+
 ```bash
 cd frontend
 npm run dev
@@ -107,6 +119,7 @@ npm run dev
 ```
 
 **Terminal 2 - Node.js Backend:**
+
 ```bash
 cd backend-node
 npm run dev
@@ -114,6 +127,7 @@ npm run dev
 ```
 
 **Terminal 3 - Python Backend:**
+
 ```bash
 cd backend-python
 source venv/bin/activate  # On Windows: venv\Scripts\activate
@@ -122,6 +136,7 @@ uvicorn main:app --reload
 ```
 
 **Terminal 4 - Celery Worker:**
+
 ```bash
 cd backend-python
 source venv/bin/activate
@@ -138,21 +153,25 @@ celery -A app.celery_app worker --loglevel=info
 ## 🐛 Troubleshooting
 
 ### Database Connection Issues
+
 - Make sure Docker containers are running: `docker ps`
 - Check DATABASE_URL in `backend-node/.env`
 - Try: `docker-compose restart postgres`
 
 ### Redis Connection Issues
+
 - Make sure Redis is running: `docker ps | grep redis`
 - Check REDIS_URL in both backends
 - Try: `docker-compose restart redis`
 
 ### Python Backend Issues
+
 - Make sure virtual environment is activated
 - Check that at least one LLM API key is set
 - Verify Python version: `python --version` (should be 3.11+)
 
 ### Frontend Issues
+
 - Make sure Node.js backend is running
 - Check NEXT_PUBLIC_API_URL in `.env.local`
 - Clear `.next` folder and rebuild if needed
@@ -174,4 +193,3 @@ celery -A app.celery_app worker --loglevel=info
 2. Test prompt execution
 3. View results and metrics
 4. Customize the UI as needed
-
