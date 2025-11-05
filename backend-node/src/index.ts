@@ -343,10 +343,7 @@ app.patch("/api/test-runs/:id", async (req, res) => {
   }
 })
 
-app.patch("/api/test-runs/:id", async (req, res) => {
-  try {
-    const { status, output, metrics, error, completedAt } = req.body
-    const testRunId = req.params.id
+// PATCH endpoint removed - duplicate, keeping the one above
 
     const updateData: any = {}
     if (status) updateData.status = status
