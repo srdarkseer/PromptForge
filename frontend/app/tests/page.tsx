@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { testRunsApi } from "@/lib/api"
 import { Button } from "@/components/ui/button"
-import { Loader2, RefreshCw, Filter, CheckCircle2, XCircle, Clock, Play } from "lucide-react"
+import { Loader2, RefreshCw, Filter, CheckCircle2, XCircle, Clock, Play, TestTube } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
@@ -18,6 +18,7 @@ import {
   SideDrawerClose,
 } from "@/components/ui/side-drawer"
 import TestRunDetails from "@/components/test-run/TestRunDetails"
+import TestRunDialog from "@/components/test-run/TestRunDialog"
 
 interface TestRun {
   id: string
@@ -47,6 +48,7 @@ export default function TestRunsPage() {
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedRun, setSelectedRun] = useState<TestRun | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [testDialogOpen, setTestDialogOpen] = useState(false)
 
   useEffect(() => {
     loadTestRuns()
@@ -148,19 +150,25 @@ export default function TestRunsPage() {
   return (
     <>
       <div className="p-8 space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="text-3xl font-bold">Test Runs</h1>
-            <p className="text-muted-foreground mt-1">
-              View and analyze your test execution results
-            </p>
-          </div>
-          <Button onClick={loadTestRuns} variant="outline">
-            <RefreshCw className="mr-2 h-4 w-4" />
-            Refresh
-          </Button>
-        </div>
+              {/* Header */}
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                  <h1 className="text-3xl font-bold">Test Runs</h1>
+                  <p className="text-muted-foreground mt-1">
+                    View and analyze your test execution results
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <Button onClick={() => setTestDialogOpen(true)}>
+                    <TestTube className="mr-2 h-4 w-4" />
+                    Test Run
+                  </Button>
+                  <Button onClick={loadTestRuns} variant="outline">
+                    <RefreshCw className="mr-2 h-4 w-4" />
+                    Refresh
+                  </Button>
+                </div>
+              </div>
 
         {/* Filters */}
         <div className="flex flex-col sm:flex-row gap-4">
@@ -242,23 +250,30 @@ export default function TestRunsPage() {
         )}
       </div>
 
-      {/* Side Drawer for Details */}
-      {selectedRun && (
-        <SideDrawer open={drawerOpen} onOpenChange={setDrawerOpen}>
-          <SideDrawerContent>
-            <SideDrawerHeader>
-              <SideDrawerTitle>{selectedRun.prompt.title}</SideDrawerTitle>
-              <SideDrawerDescription>
-                {formatTime(selectedRun.createdAt)}
-              </SideDrawerDescription>
-            </SideDrawerHeader>
+            {/* Side Drawer for Details */}
+            {selectedRun && (
+              <SideDrawer open={drawerOpen} onOpenChange={setDrawerOpen}>
+                <SideDrawerContent>
+                  <SideDrawerHeader>
+                    <SideDrawerTitle>{selectedRun.prompt.title}</SideDrawerTitle>
+                    <SideDrawerDescription>
+                      {formatTime(selectedRun.createdAt)}
+                    </SideDrawerDescription>
+                  </SideDrawerHeader>
 
-            <SideDrawerBody>
-              <TestRunDetails testRun={selectedRun} />
-            </SideDrawerBody>
-          </SideDrawerContent>
-        </SideDrawer>
-      )}
-    </>
-  )
-}
+                  <SideDrawerBody>
+                    <TestRunDetails testRun={selectedRun} />
+                  </SideDrawerBody>
+                </SideDrawerContent>
+              </SideDrawer>
+            )}
+
+            {/* Test Run Dialog */}
+            <TestRunDialog
+              open={testDialogOpen}
+              onOpenChange={setTestDialogOpen}
+              onTestRunCreated={loadTestRuns}
+            />
+          </>
+        )
+      }
