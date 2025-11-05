@@ -23,8 +23,8 @@ class ScoringEngine:
 
     def evaluate(
         self,
-        expected_output: Optional[str] = None,
         actual_output: str,
+        expected_output: Optional[str] = None,
         metadata: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, float]:
         """
