@@ -1,8 +1,8 @@
 import axios from "axios"
 
 // Use Docker service name if in Docker, otherwise localhost
-const PYTHON_API_URL = process.env.PYTHON_API_URL || 
-  (process.env.NODE_ENV === "production" ? "http://backend-python:8000" : "http://localhost:8000")
+// In Docker, use the service name; otherwise use localhost
+const PYTHON_API_URL = process.env.PYTHON_API_URL || "http://backend-python:8000"
 
 export async function queueTestExecution(
   promptId: string,
