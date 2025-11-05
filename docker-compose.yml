@@ -67,6 +67,9 @@ services:
     container_name: promptforge-backend-python
     ports:
       - "8000:8000"
+    env_file:
+      - .env
+      - ./backend-python/.env
     environment:
       - PORT=8000
       - NODE_ENV=development
