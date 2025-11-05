@@ -77,6 +77,37 @@ psql -h localhost -U promptforge -d promptforge
 
 ## Troubleshooting
 
+### "Role does not exist" Error
+
+If you get `FATAL: role "promptforge" does not exist`:
+
+1. **Verify the container is running:**
+   ```bash
+   docker ps | grep postgres
+   ```
+
+2. **Check if the user exists:**
+   ```bash
+   docker exec promptforge-postgres psql -U promptforge -d postgres -c "\du"
+   ```
+
+3. **If the user doesn't exist, recreate the container:**
+   ```bash
+   docker-compose down -v  # Removes volumes too
+   docker-compose up -d postgres
+   ```
+
+4. **Verify connection details in DBeaver:**
+   - Make sure **Username** is exactly `promptforge` (not truncated)
+   - Make sure **Password** is exactly `promptforge`
+   - Make sure **Host** is `localhost` (not `127.0.0.1` if that causes issues)
+   - Try using **Host** connection instead of **URL**
+
+5. **Alternative: Use Host connection method:**
+   - In DBeaver, select "Connect by: **Host**" (not URL)
+   - Fill in: Host: `localhost`, Port: `5432`, Database: `promptforge`
+   - Username: `promptforge`, Password: `promptforge`
+
 ### Connection Refused
 - Make sure Docker containers are running: `docker ps`
 - Check if PostgreSQL container is healthy: `docker ps | grep postgres`
