@@ -1,5 +1,10 @@
 from typing import Dict, Any, Optional
-from sentence_transformers import SentenceTransformer
+try:
+    from sentence_transformers import SentenceTransformer
+    SENTENCE_TRANSFORMERS_AVAILABLE = True
+except ImportError:
+    SENTENCE_TRANSFORMERS_AVAILABLE = False
+    SentenceTransformer = None
 import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
 import re
@@ -17,8 +22,11 @@ class ScoringEngine:
 
     @property
     def model(self):
-        if self._model is None:
-            self._model = SentenceTransformer("all-MiniLM-L6-v2")
+        if self._model is None and SENTENCE_TRANSFORMERS_AVAILABLE:
+            try:
+                self._model = SentenceTransformer("all-MiniLM-L6-v2")
+            except Exception:
+                self._model = None
         return self._model
 
     def evaluate(
