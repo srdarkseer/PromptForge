@@ -7,6 +7,7 @@ Use these examples when creating new prompts in PromptForge:
 **Title:** Email Summarizer  
 **Description:** Summarizes long emails into concise bullet points  
 **Template:**
+
 ```
 Summarize the following email into 3-5 key bullet points:
 
@@ -23,6 +24,7 @@ Provide a concise summary that captures the main points and any action items.
 **Title:** Product Description Generator  
 **Description:** Creates marketing descriptions for products  
 **Template:**
+
 ```
 Write a compelling product description for the following product:
 
@@ -41,6 +43,7 @@ Create a 2-3 paragraph description that highlights benefits and appeals to the t
 **Title:** Code Review Assistant  
 **Description:** Reviews code and provides feedback  
 **Template:**
+
 ```
 Review the following code and provide feedback:
 
@@ -62,6 +65,7 @@ Please provide:
 **Title:** Meeting Notes Extractor  
 **Description:** Extracts action items and decisions from meeting notes  
 **Template:**
+
 ```
 Analyze the following meeting notes and extract:
 
@@ -83,6 +87,7 @@ Please provide:
 **Title:** Social Media Post Generator  
 **Description:** Creates engaging social media posts  
 **Template:**
+
 ```
 Create a {{platform}} post for the following content:
 
@@ -101,6 +106,7 @@ Make it engaging, concise, and appropriate for {{platform}}.
 **Title:** Customer Support Response Generator  
 **Description:** Generates helpful customer support responses  
 **Template:**
+
 ```
 Craft a professional customer support response for:
 
@@ -119,6 +125,7 @@ Provide a helpful, empathetic response that addresses the issue and offers solut
 **Title:** Blog Post Outline Generator  
 **Description:** Creates structured outlines for blog posts  
 **Template:**
+
 ```
 Create a detailed outline for a blog post about:
 
@@ -141,6 +148,7 @@ Include:
 **Title:** API Documentation Generator  
 **Description:** Generates API documentation from endpoint details  
 **Template:**
+
 ```
 Generate API documentation for:
 
@@ -165,6 +173,7 @@ Include:
 When testing these prompts, use these sample inputs:
 
 ### For Email Summarizer:
+
 ```json
 {
   "subject": "Q4 Planning Meeting - Action Items",
@@ -173,6 +182,7 @@ When testing these prompts, use these sample inputs:
 ```
 
 ### For Product Description Generator:
+
 ```json
 {
   "productName": "Smart Watch Pro",
@@ -183,6 +193,7 @@ When testing these prompts, use these sample inputs:
 ```
 
 ### For Code Review Assistant:
+
 ```json
 {
   "language": "JavaScript",
@@ -199,4 +210,3 @@ When testing these prompts, use these sample inputs:
 3. Paste them into the form
 4. Click "Create Prompt"
 5. Test it by entering the corresponding test input in the prompt detail page
-
