@@ -2,17 +2,53 @@
 
 Create, version, and test LLM prompts visually — like Postman, but for prompts.
 
+## 🚀 Quick Start (Docker - Recommended)
+
+Start everything with a single command:
+
+```bash
+make docker-up
+```
+
+Or manually:
+```bash
+docker-compose up -d
+```
+
+This will start:
+- Frontend (http://localhost:3000)
+- Node.js Backend API (http://localhost:4000)
+- Python Backend API (http://localhost:8000)
+- Celery Worker (background tasks)
+- PostgreSQL (database)
+- Redis (job queue)
+
+### Other Docker Commands
+
+```bash
+make docker-down      # Stop all services
+make docker-logs      # View logs
+make docker-build     # Rebuild images
+make docker-restart   # Restart services
+```
+
+### Setup Database
+
+After starting services for the first time:
+
+```bash
+make setup-db
+```
+
 ## 🏗️ Architecture
 
 ### Frontend
-
 - **Next.js (App Router)** — Visual drag-and-drop prompt builder UI
 - **React Flow / DnD Kit** — For visual prompt pipeline creation
 - **Tailwind CSS + Shadcn UI** — Clean, modular component system
 - **NextAuth.js** — Secure authentication
 
 ### Backend (Node.js Layer)
-
 - **Express** — API gateway for prompt CRUD, versioning, and test orchestration
 - **Prisma ORM** — Schema modeling, migrations, and data access layer
 - **PostgreSQL** — Primary data store for prompts, test runs, and versions
@@ -20,150 +56,68 @@ Create, version, and test LLM prompts visually — like Postman, but for prompts
 - **NextAuth.js** — For authentication and session management
 
 ### Backend (Python Layer)
-
 - **FastAPI** — Executes and evaluates prompts via different LLMs
 - **Celery + Redis** — For async background job processing and test execution queues
 - **Scoring Engine** — Computes LLM output similarity, latency, and cost metrics
 
 ### Database / Storage
-
-- **PostgreSQL** — Primary database (Neon / RDS / Railway)
+- **PostgreSQL** — Primary database
 - **Redis** — Cache and queue management
 - **Cloudflare R2** — File storage for prompt assets and evaluation logs
 
-## 🚀 Getting Started
+## 📝 Environment Variables
 
-### Prerequisites
+Create a `.env` file in the root directory (or set environment variables):
 
-- Node.js 18+
-- Python 3.11+
-- PostgreSQL
-- Redis
-- Cloudflare R2 account (optional for development)
+```env
+# Required
+NEXTAUTH_SECRET=your-secret-key-here
+OPENAI_API_KEY=sk-...  # Or at least one LLM provider key
 
-### Installation
+# Optional
+ANTHROPIC_API_KEY=
+MISTRAL_API_KEY=
+GOOGLE_API_KEY=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+```
 
-#### Quick Start (Using Makefile)
+The docker-compose.yml will automatically use these environment variables.
 
-1. **Clone the repository**
+## 🔧 Development
 
-   ```bash
-   git clone <repository-url>
-   cd PromptForge
-   ```
+### Using Docker (Recommended)
 
-2. **Install all dependencies**
+```bash
+# Start all services
+make docker-up
 
-   ```bash
-   make install
-   ```
+# View logs
+make docker-logs
 
-3. **Start PostgreSQL and Redis (using Docker)**
+# Restart a specific service
+docker-compose restart frontend
 
-   ```bash
-   make start-services
-   ```
+# Stop all services
+make docker-down
+```
 
-4. **Set up the database**
+### Local Development (Without Docker)
 
-   ```bash
-   make setup-db
-   ```
+If you prefer to run services locally:
 
-5. **Start all services** (in separate terminals):
+```bash
+# Install dependencies
+make install
 
-   ```bash
-   # Terminal 1: Frontend
-   make dev-frontend
-
-   # Terminal 2: Node.js Backend
-   make dev-backend
-
-   # Terminal 3: Python Backend
-   make dev-python
-
-   # Terminal 4: Celery Worker
-   cd backend-python
-   source venv/bin/activate
-   celery -A app.celery_app worker --loglevel=info
-   ```
-
-#### Manual Setup
-
-1. **Start infrastructure services**
-
-   ```bash
-   docker-compose up -d
-   ```
-
-2. **Set up Frontend**
-
-   ```bash
-   cd frontend
-   npm install
-   cp .env.example .env.local
-   # Edit .env.local with your configuration
-   npm run dev
-   ```
-
-3. **Set up Node.js Backend**
-
-   ```bash
-   cd backend-node
-   npm install
-   cp .env.example .env
-   # Edit .env with your DATABASE_URL
-   npx prisma generate
-   npx prisma migrate dev
-   npm run dev
-   ```
-
-4. **Set up Python Backend**
-
-   ```bash
-   cd backend-python
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   pip install -r requirements.txt
-   cp .env.example .env
-   # Edit .env with your API keys
-   uvicorn main:app --reload
-   ```
-
-5. **Start Celery Worker** (in a separate terminal)
-   ```bash
-   cd backend-python
-   source venv/bin/activate
-   celery -A app.celery_app worker --loglevel=info
-   ```
-
-### Environment Variables
-
-Configure the following environment variables:
-
-**Frontend** (`.env.local`):
-
-- `NEXTAUTH_URL` - Frontend URL (default: http://localhost:3000)
-- `NEXTAUTH_SECRET` - Secret for NextAuth.js
-- `NEXT_PUBLIC_API_URL` - Node.js backend URL (default: http://localhost:4000)
-- OAuth provider credentials (optional)
-
-**Node.js Backend** (`.env`):
-
-- `DATABASE_URL` - PostgreSQL connection string
-- `PORT` - Server port (default: 4000)
-- `NEXTAUTH_SECRET` - Secret for NextAuth.js
-- `PYTHON_API_URL` - Python backend URL (default: http://localhost:8000)
-- `REDIS_URL` - Redis connection string
-
-**Python Backend** (`.env`):
-
-- `REDIS_URL` - Redis connection string for Celery
-- `NODE_BACKEND_URL` - Node.js backend URL
-- `OPENAI_API_KEY` - OpenAI API key
-- `ANTHROPIC_API_KEY` - Anthropic API key
-- `MISTRAL_API_KEY` - Mistral AI API key
-- `GOOGLE_API_KEY` - Google Gemini API key
+# Start services manually (4 terminals):
+# Terminal 1: make dev-frontend
+# Terminal 2: make dev-backend
+# Terminal 3: cd backend-python && source venv/bin/activate && uvicorn main:app --reload
+# Terminal 4: cd backend-python && source venv/bin/activate && celery -A app.celery_app worker --loglevel=info
+```
 
 ## 📁 Project Structure
 
@@ -173,36 +127,16 @@ PromptForge/
 ├── backend-node/      # Express API server
 ├── backend-python/    # FastAPI LLM execution engine
 ├── shared/            # Shared types and utilities
-└── docs/              # Documentation
+├── docker-compose.yml # Docker Compose configuration
+└── Makefile          # Development commands
 ```
 
-## 🔧 Development
+## 🛠️ Available Commands
 
-### Available Commands
-
-- `make install` - Install all dependencies
-- `make setup-db` - Set up database and run migrations
-- `make migrate` - Run database migrations
-- `make db-studio` - Open Prisma Studio
-- `make start-services` - Start PostgreSQL and Redis via Docker
-- `make stop-services` - Stop Docker services
-- `make dev-frontend` - Start frontend only
-- `make dev-backend` - Start Node.js backend only
-- `make dev-python` - Start Python backend only
-
-### Commit Conventions
-
-This project uses conventional commit format:
-
-- `feat:` A new feature
-- `fix:` A bug fix
-- `docs:` Documentation changes
-- `style:` Code style changes
-- `refactor:` Code refactoring
-- `test:` Adding or fixing tests
-- `chore:` Other changes
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for more details.
+See all available commands:
+```bash
+make help
+```
 
 ## 📚 Documentation
 
@@ -210,6 +144,33 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for more details.
 - [Node.js Backend README](backend-node/README.md)
 - [Python Backend README](backend-python/README.md)
 - [Contributing Guidelines](CONTRIBUTING.md)
+
+## 🔧 Troubleshooting
+
+### Services won't start
+```bash
+# Check logs
+make docker-logs
+
+# Rebuild images
+make docker-build
+
+# Restart services
+make docker-restart
+```
+
+### Database issues
+```bash
+# Reset database
+docker-compose down -v
+docker-compose up -d postgres redis
+make setup-db
+```
+
+### Port conflicts
+If ports 3000, 4000, 8000, 5432, or 6379 are in use, either:
+1. Stop the conflicting services
+2. Update port mappings in `docker-compose.yml`
 
 ## 📝 License
 
