@@ -11,18 +11,7 @@ import {
   TrendingUp,
   Clock,
 } from "lucide-react";
-import {
-  LineChart,
-  Line,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-} from "recharts";
+import { TestRunsChart, StatusChart } from "@/components/dashboard/Charts";
 
 interface TestRun {
   id: string;
@@ -201,50 +190,13 @@ export default function DashboardPage() {
           <h2 className="text-xl font-semibold mb-4">
             Test Runs (Last 7 Days)
           </h2>
-          <ResponsiveContainer width="100%" height={300}>
-            <LineChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="date" />
-              <YAxis />
-              <Tooltip />
-              <Legend />
-              <Line
-                type="monotone"
-                dataKey="runs"
-                stroke="#3b82f6"
-                strokeWidth={2}
-                name="Total Runs"
-              />
-              <Line
-                type="monotone"
-                dataKey="completed"
-                stroke="#22c55e"
-                strokeWidth={2}
-                name="Completed"
-              />
-              <Line
-                type="monotone"
-                dataKey="failed"
-                stroke="#ef4444"
-                strokeWidth={2}
-                name="Failed"
-              />
-            </LineChart>
-          </ResponsiveContainer>
+          <TestRunsChart chartData={chartData} />
         </div>
 
         {/* Status Distribution */}
         <div className="rounded-lg border bg-card p-6 shadow-sm">
           <h2 className="text-xl font-semibold mb-4">Status Distribution</h2>
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={statusData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" />
-              <YAxis />
-              <Tooltip />
-              <Bar dataKey="value" fill="#3b82f6" radius={[8, 8, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          <StatusChart statusData={statusData} />
         </div>
       </div>
 
