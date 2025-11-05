@@ -1,10 +1,6 @@
-import PromptBuilder from "@/components/prompt-builder/PromptBuilder"
+import PromptList from "@/components/prompt-list/PromptList"
 
 export default function PromptsPage() {
-  return (
-    <div className="h-screen w-screen">
-      <PromptBuilder />
-    </div>
-  )
+  return <PromptList />
 }
 
