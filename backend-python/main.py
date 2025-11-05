@@ -4,7 +4,6 @@ from pydantic import BaseModel
 from typing import Optional, Dict, Any
 import os
 from dotenv import load_dotenv
-from app.llm_providers import LLMProvider
 from app.scoring_engine import ScoringEngine
 from app.celery_app import execute_prompt_task
 

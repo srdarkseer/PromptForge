@@ -2,6 +2,7 @@ import express from "express"
 import cors from "cors"
 import dotenv from "dotenv"
 import { PrismaClient } from "@prisma/client"
+import { queueTestExecution } from "./services/queueService.js"
 
 dotenv.config()
 
@@ -212,8 +213,29 @@ app.post("/api/test-runs", async (req, res) => {
       },
     })
 
-    // TODO: Queue job to Python backend for execution
-    // await queueTestExecution(testRun.id)
+    // Queue job to Python backend for execution
+    try {
+      const prompt = await prisma.prompt.findUnique({
+        where: { id: promptId },
+      })
+
+      if (prompt) {
+        await queueTestExecution(
+          promptId,
+          testRun.id,
+          prompt.content as any,
+          input,
+          "openai", // Default provider, can be made configurable
+          undefined, // Default model
+          0.7, // Default temperature
+          undefined // Default max tokens
+        )
+      }
+    } catch (error) {
+      console.error("Error queueing test execution:", error)
+      // Don't fail the request, just log the error
+      // The test run is still created and can be manually triggered
+    }
 
     res.status(201).json(testRun)
   } catch (error) {
