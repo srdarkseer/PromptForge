@@ -114,8 +114,8 @@ async def evaluate_output(
     try:
         scoring_engine = ScoringEngine()
         scores = scoring_engine.evaluate(
-            expected_output=expected_output,
             actual_output=actual_output,
+            expected_output=expected_output,
             metadata=metadata or {},
         )
 

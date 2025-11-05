@@ -95,8 +95,8 @@ def execute_prompt_task(
 
         # Evaluate output
         scores = scoring_engine.evaluate(
-            expected_output=None,  # Can be provided from test suite
             actual_output=result.get("content", ""),
+            expected_output=None,  # Can be provided from test suite
             metadata={"latency": latency, "cost": cost},
         )
 
