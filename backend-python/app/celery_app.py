@@ -139,9 +139,10 @@ def execute_prompt_task(
     except Exception as e:
         # Update test run with error
         node_backend_url = os.getenv("NODE_BACKEND_URL", "http://localhost:4000")
+        error_message = str(e)
         error_data = {
             "status": "FAILED",
-            "error": str(e),
+            "error": error_message,
         }
 
         try:
@@ -150,8 +151,17 @@ def execute_prompt_task(
                 json=error_data,
                 timeout=10.0,
             )
-        except:
-            pass
+        except Exception as patch_error:
+            print(f"Failed to update test run status: {patch_error}")
 
+        # Don't retry on import errors - they won't fix themselves
+        if "ImportError" in error_message or "cannot import" in error_message:
+            return {
+                "test_run_id": test_run_id,
+                "status": "failed",
+                "error": error_message,
+            }
+        
+        # Retry for other errors
         raise self.retry(exc=e, countdown=60, max_retries=3)
 

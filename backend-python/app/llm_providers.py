@@ -3,7 +3,13 @@ from typing import Dict, Any, Optional
 import openai
 import anthropic
 import google.generativeai as genai
-from mistralai import Mistral
+try:
+    from mistralai import Mistral
+except ImportError:
+    try:
+        from mistralai.client import Mistral
+    except ImportError:
+        Mistral = None  # Mistral not available
 import os
 from dotenv import load_dotenv
 
@@ -150,6 +156,8 @@ class AnthropicProvider(LLMProvider):
 
 class MistralProvider(LLMProvider):
     def __init__(self):
+        if Mistral is None:
+            raise ImportError("Mistral client not available. Install mistralai package.")
         self.client = Mistral(api_key=os.getenv("MISTRAL_API_KEY"))
         self.default_model = "mistral-large-latest"
 
