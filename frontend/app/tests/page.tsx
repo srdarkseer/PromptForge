@@ -1,13 +1,23 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
 import { testRunsApi } from "@/lib/api"
 import { Button } from "@/components/ui/button"
-import { Loader2, ExternalLink, RefreshCw, Filter, CheckCircle2, XCircle, Clock, Play, TestTube } from "lucide-react"
+import { Loader2, RefreshCw, Filter, CheckCircle2, XCircle, Clock, Play } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
+import {
+  SideDrawer,
+  SideDrawerContent,
+  SideDrawerHeader,
+  SideDrawerTitle,
+  SideDrawerDescription,
+  SideDrawerBody,
+  SideDrawerFooter,
+  SideDrawerClose,
+} from "@/components/ui/side-drawer"
+import TestRunDetails from "@/components/test-run/TestRunDetails"
 
 interface TestRun {
   id: string
@@ -30,12 +40,13 @@ interface TestRun {
 }
 
 export default function TestRunsPage() {
-  const router = useRouter()
   const [testRuns, setTestRuns] = useState<TestRun[]>([])
   const [filteredRuns, setFilteredRuns] = useState<TestRun[]>([])
   const [loading, setLoading] = useState(true)
   const [statusFilter, setStatusFilter] = useState<string>("all")
   const [searchQuery, setSearchQuery] = useState("")
+  const [selectedRun, setSelectedRun] = useState<TestRun | null>(null)
+  const [drawerOpen, setDrawerOpen] = useState(false)
 
   useEffect(() => {
     loadTestRuns()
@@ -104,6 +115,26 @@ export default function TestRunsPage() {
     }
   }
 
+  const handleRunClick = (run: TestRun) => {
+    setSelectedRun(run)
+    setDrawerOpen(true)
+  }
+
+  const formatTime = (dateString: string) => {
+    const date = new Date(dateString)
+    const now = new Date()
+    const diffMs = now.getTime() - date.getTime()
+    const diffMins = Math.floor(diffMs / 60000)
+    const diffHours = Math.floor(diffMs / 3600000)
+    const diffDays = Math.floor(diffMs / 86400000)
+
+    if (diffMins < 1) return "Just now"
+    if (diffMins < 60) return `${diffMins}m ago`
+    if (diffHours < 24) return `${diffHours}h ago`
+    if (diffDays < 7) return `${diffDays}d ago`
+    return date.toLocaleDateString()
+  }
+
   if (loading) {
     return (
       <div className="p-8">
@@ -115,171 +146,119 @@ export default function TestRunsPage() {
   }
 
   return (
-    <div className="p-8 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">Test Runs</h1>
-          <p className="text-muted-foreground mt-1">
-            View and analyze your test execution results
-          </p>
+    <>
+      <div className="p-8 space-y-6">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h1 className="text-3xl font-bold">Test Runs</h1>
+            <p className="text-muted-foreground mt-1">
+              View and analyze your test execution results
+            </p>
+          </div>
+          <Button onClick={loadTestRuns} variant="outline">
+            <RefreshCw className="mr-2 h-4 w-4" />
+            Refresh
+          </Button>
         </div>
-        <Button onClick={loadTestRuns} variant="outline">
-          <RefreshCw className="mr-2 h-4 w-4" />
-          Refresh
-        </Button>
-      </div>
 
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1">
-          <Input
-            placeholder="Search by prompt name..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full"
-          />
+        {/* Filters */}
+        <div className="flex flex-col sm:flex-row gap-4">
+          <div className="relative flex-1">
+            <Input
+              placeholder="Search by prompt name..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full"
+            />
+          </div>
+          <div className="flex gap-2 flex-wrap">
+            {["all", "COMPLETED", "FAILED", "PENDING", "RUNNING"].map((status) => (
+              <Button
+                key={status}
+                variant={statusFilter === status ? "default" : "outline"}
+                size="sm"
+                onClick={() => setStatusFilter(status)}
+              >
+                <Filter className="mr-2 h-4 w-4" />
+                {status === "all" ? "All" : status}
+              </Button>
+            ))}
+          </div>
         </div>
-        <div className="flex gap-2">
-          {["all", "COMPLETED", "FAILED", "PENDING", "RUNNING"].map((status) => (
-            <Button
-              key={status}
-              variant={statusFilter === status ? "default" : "outline"}
-              size="sm"
-              onClick={() => setStatusFilter(status)}
-            >
-              <Filter className="mr-2 h-4 w-4" />
-              {status === "all" ? "All" : status}
-            </Button>
-          ))}
-        </div>
-      </div>
 
-      {/* Test Runs List */}
-      {filteredRuns.length > 0 ? (
-        <div className="space-y-4">
-          {filteredRuns.map((run) => (
-            <div
-              key={run.id}
-              className={cn(
-                "rounded-lg border bg-card p-6 shadow-sm",
-                "hover:shadow-md transition-shadow cursor-pointer",
-                "hover:border-primary/50"
-              )}
-              onClick={() => router.push(`/prompts/${run.prompt.id}`)}
-            >
-              <div className="flex justify-between items-start mb-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <h3 className="font-semibold text-lg">
+        {/* Test Runs List - Simplified */}
+        {filteredRuns.length > 0 ? (
+          <div className="space-y-2">
+            {filteredRuns.map((run) => (
+              <div
+                key={run.id}
+                className={cn(
+                  "rounded-lg border bg-card p-4 shadow-sm",
+                  "hover:shadow-md transition-all cursor-pointer",
+                  "hover:border-primary/50 flex items-center justify-between gap-4"
+                )}
+                onClick={() => handleRunClick(run)}
+              >
+                <div className="flex items-center gap-4 flex-1 min-w-0">
+                  <div className="flex-shrink-0">
+                    {getStatusIcon(run.status)}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-semibold text-base truncate">
                       {run.prompt.title}
                     </h3>
-                    <Badge
-                      variant="outline"
-                      className={cn(
-                        "flex items-center gap-1",
-                        getStatusColor(run.status)
-                      )}
-                    >
-                      {getStatusIcon(run.status)}
-                      {run.status}
-                    </Badge>
+                    <p className="text-sm text-muted-foreground">
+                      {formatTime(run.createdAt)}
+                    </p>
                   </div>
-                  <p className="text-sm text-muted-foreground">
-                    {new Date(run.createdAt).toLocaleString()}
-                    {run.completedAt &&
-                      ` • Completed: ${new Date(run.completedAt).toLocaleString()}`}
-                  </p>
                 </div>
+                <Badge
+                  variant="outline"
+                  className={cn(
+                    "flex items-center gap-1 flex-shrink-0",
+                    getStatusColor(run.status)
+                  )}
+                >
+                  {getStatusIcon(run.status)}
+                  {run.status}
+                </Badge>
               </div>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-16 border-2 border-dashed rounded-lg">
+            <p className="text-lg font-medium mb-2">
+              {searchQuery || statusFilter !== "all"
+                ? "No test runs found"
+                : "No test runs yet"}
+            </p>
+            <p className="text-muted-foreground">
+              {searchQuery || statusFilter !== "all"
+                ? "Try adjusting your filters"
+                : "Test a prompt to see results here"}
+            </p>
+          </div>
+        )}
+      </div>
 
-              {/* Metrics */}
-              {run.metrics && (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 p-4 bg-muted/50 rounded-lg">
-                  {run.metrics.latency && (
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-1">Latency</p>
-                      <p className="text-sm font-semibold">{run.metrics.latency}ms</p>
-                    </div>
-                  )}
-                  {run.metrics.cost !== undefined && (
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-1">Cost</p>
-                      <p className="text-sm font-semibold">
-                        ${run.metrics.cost.toFixed(6)}
-                      </p>
-                    </div>
-                  )}
-                  {run.metrics.quality !== undefined && (
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-1">Quality</p>
-                      <p className="text-sm font-semibold">
-                        {(run.metrics.quality * 100).toFixed(1)}%
-                      </p>
-                    </div>
-                  )}
-                  {run.metrics.similarity !== undefined && (
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-1">Similarity</p>
-                      <p className="text-sm font-semibold">
-                        {(run.metrics.similarity * 100).toFixed(1)}%
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
+      {/* Side Drawer for Details */}
+      {selectedRun && (
+        <SideDrawer open={drawerOpen} onOpenChange={setDrawerOpen}>
+          <SideDrawerContent>
+            <SideDrawerHeader>
+              <SideDrawerTitle>{selectedRun.prompt.title}</SideDrawerTitle>
+              <SideDrawerDescription>
+                {formatTime(selectedRun.createdAt)}
+              </SideDrawerDescription>
+            </SideDrawerHeader>
 
-              {/* Output Preview */}
-              {run.output && (
-                <div className="mb-4 p-4 bg-muted/30 rounded-lg">
-                  <p className="text-sm font-medium mb-2">Output Preview:</p>
-                  <div className="text-sm text-muted-foreground line-clamp-2">
-                    {typeof run.output === "string"
-                      ? run.output
-                      : typeof run.output === "object" && run.output.content
-                      ? run.output.content
-                      : JSON.stringify(run.output, null, 2)}
-                  </div>
-                </div>
-              )}
-
-              {/* Error */}
-              {run.error && (
-                <div className="mb-4 p-4 bg-destructive/10 border border-destructive/20 rounded-lg">
-                  <p className="text-sm font-medium text-destructive mb-1">Error:</p>
-                  <p className="text-sm text-destructive">{run.error}</p>
-                </div>
-              )}
-
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  router.push(`/prompts/${run.prompt.id}`)
-                }}
-              >
-                View Prompt
-                <ExternalLink className="ml-2 h-4 w-4" />
-              </Button>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="text-center py-16 border-2 border-dashed rounded-lg">
-          <TestTube className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-          <p className="text-lg font-medium mb-2">
-            {searchQuery || statusFilter !== "all"
-              ? "No test runs found"
-              : "No test runs yet"}
-          </p>
-          <p className="text-muted-foreground">
-            {searchQuery || statusFilter !== "all"
-              ? "Try adjusting your filters"
-              : "Test a prompt to see results here"}
-          </p>
-        </div>
+            <SideDrawerBody>
+              <TestRunDetails testRun={selectedRun} />
+            </SideDrawerBody>
+          </SideDrawerContent>
+        </SideDrawer>
       )}
-    </div>
+    </>
   )
 }
