@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { promptsApi, testRunsApi } from "@/lib/api"
 import { Button } from "@/components/ui/button"
@@ -37,9 +37,18 @@ export default function PromptDetailPage() {
   const [testing, setTesting] = useState(false)
   const [testInput, setTestInput] = useState("")
   const [testRun, setTestRun] = useState<TestRun | null>(null)
+  const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null)
 
   useEffect(() => {
     loadPrompt()
+    
+    // Cleanup polling interval on unmount
+    return () => {
+      if (pollingIntervalRef.current) {
+        clearInterval(pollingIntervalRef.current)
+        pollingIntervalRef.current = null
+      }
+    }
   }, [params.id])
 
   const loadPrompt = async () => {
@@ -85,7 +94,14 @@ export default function PromptDetailPage() {
       return
     }
 
+    // Stop any existing polling
+    if (pollingIntervalRef.current) {
+      clearInterval(pollingIntervalRef.current)
+      pollingIntervalRef.current = null
+    }
+
     setTesting(true)
+    setTestRun(null) // Clear previous test run
     try {
       const response = await testRunsApi.create({
         promptId: prompt.id,
@@ -104,6 +120,12 @@ export default function PromptDetailPage() {
   }
 
   const pollTestRun = async (testRunId: string) => {
+    // Clear any existing polling interval
+    if (pollingIntervalRef.current) {
+      clearInterval(pollingIntervalRef.current)
+      pollingIntervalRef.current = null
+    }
+
     const maxAttempts = 30
     let attempts = 0
 
@@ -113,22 +135,30 @@ export default function PromptDetailPage() {
         const response = await testRunsApi.getById(testRunId)
         const run = response.data
 
-        if (run.status === "COMPLETED" || run.status === "FAILED") {
+        if (run.status === "COMPLETED" || run.status === "FAILED" || run.status === "CANCELLED") {
           clearInterval(interval)
+          pollingIntervalRef.current = null
           setTestRun(run)
           setTesting(false)
         } else if (attempts >= maxAttempts) {
           clearInterval(interval)
+          pollingIntervalRef.current = null
           setTesting(false)
+          setTestRun(run) // Show current status even if incomplete
           alert("Test run is taking too long. Please check later.")
         }
       } catch (error) {
         console.error("Error polling test run:", error)
+        // Stop polling on error
+        if (attempts >= 5) {
+          clearInterval(interval)
+          pollingIntervalRef.current = null
+          setTesting(false)
+        }
       }
-    }, 2000)
+    }, 3000) // Increased to 3 seconds to reduce load
 
-    // Cleanup on unmount
-    return () => clearInterval(interval)
+    pollingIntervalRef.current = interval
   }
 
   if (loading) {
