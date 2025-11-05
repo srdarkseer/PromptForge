@@ -93,32 +93,36 @@ export default function Sidebar() {
 
           {/* User section */}
           <div className="p-4 border-t">
-            {session ? (
-              <div className="flex items-center gap-3 mb-3">
-                <Avatar className="h-10 w-10">
-                  <AvatarImage
-                    src={(session.user as any)?.image || ""}
-                    alt={session.user?.name || "User"}
-                  />
-                  <AvatarFallback>
-                    {session.user?.name
-                      ? session.user.name
-                          .split(" ")
-                          .map((n) => n[0])
-                          .join("")
-                      : "PF"}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate">
-                    {session.user?.name || "User"}
-                  </p>
-                  <p className="text-xs text-muted-foreground truncate">
-                    {session.user?.email}
-                  </p>
-                </div>
-              </div>
-            ) : (
+                 {session ? (
+                     <div className="flex items-center gap-3 mb-3">
+                       <Avatar className="h-10 w-10">
+                         <AvatarImage
+                           src={session.user?.image || undefined}
+                           alt={session.user?.name || "User"}
+                         />
+                         <AvatarFallback>
+                           {session.user?.name
+                             ? session.user.name
+                                 .split(" ")
+                                 .map((n) => n[0])
+                                 .join("")
+                                 .toUpperCase()
+                                 .slice(0, 2)
+                             : session.user?.email
+                             ? session.user.email[0].toUpperCase()
+                             : "PF"}
+                         </AvatarFallback>
+                       </Avatar>
+                       <div className="flex-1 min-w-0">
+                         <p className="text-sm font-medium truncate">
+                           {session.user?.name || session.user?.email || "User"}
+                         </p>
+                         <p className="text-xs text-muted-foreground truncate">
+                           {session.user?.email || "No email"}
+                         </p>
+                       </div>
+                     </div>
+                   ) : (
               <Link href="/api/auth/signin">
                 <Button variant="outline" className="w-full">
                   Sign In

@@ -6,6 +6,7 @@ declare module "next-auth" {
       id: string
       email: string
       name?: string | null
+      image?: string | null
     }
   }
 
@@ -13,12 +14,16 @@ declare module "next-auth" {
     id: string
     email: string
     name?: string | null
+    image?: string | null
   }
 }
 
 declare module "next-auth/jwt" {
   interface JWT {
     id: string
+    picture?: string | null
+    email?: string | null
+    name?: string | null
   }
 }
 
