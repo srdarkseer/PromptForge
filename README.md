@@ -5,12 +5,14 @@ Create, version, and test LLM prompts visually — like Postman, but for prompts
 ## 🏗️ Architecture
 
 ### Frontend
+
 - **Next.js (App Router)** — Visual drag-and-drop prompt builder UI
 - **React Flow / DnD Kit** — For visual prompt pipeline creation
 - **Tailwind CSS + Shadcn UI** — Clean, modular component system
 - **NextAuth.js** — Secure authentication
 
 ### Backend (Node.js Layer)
+
 - **Express** — API gateway for prompt CRUD, versioning, and test orchestration
 - **Prisma ORM** — Schema modeling, migrations, and data access layer
 - **PostgreSQL** — Primary data store for prompts, test runs, and versions
@@ -18,11 +20,13 @@ Create, version, and test LLM prompts visually — like Postman, but for prompts
 - **NextAuth.js** — For authentication and session management
 
 ### Backend (Python Layer)
+
 - **FastAPI** — Executes and evaluates prompts via different LLMs
 - **Celery + Redis** — For async background job processing and test execution queues
 - **Scoring Engine** — Computes LLM output similarity, latency, and cost metrics
 
 ### Database / Storage
+
 - **PostgreSQL** — Primary database (Neon / RDS / Railway)
 - **Redis** — Cache and queue management
 - **Cloudflare R2** — File storage for prompt assets and evaluation logs
@@ -30,6 +34,7 @@ Create, version, and test LLM prompts visually — like Postman, but for prompts
 ## 🚀 Getting Started
 
 ### Prerequisites
+
 - Node.js 18+
 - Python 3.11+
 - PostgreSQL
@@ -41,37 +46,42 @@ Create, version, and test LLM prompts visually — like Postman, but for prompts
 #### Quick Start (Using Makefile)
 
 1. **Clone the repository**
+
    ```bash
    git clone <repository-url>
    cd PromptForge
    ```
 
 2. **Install all dependencies**
+
    ```bash
    make install
    ```
 
 3. **Start PostgreSQL and Redis (using Docker)**
+
    ```bash
    make start-services
    ```
 
 4. **Set up the database**
+
    ```bash
    make setup-db
    ```
 
 5. **Start all services** (in separate terminals):
+
    ```bash
    # Terminal 1: Frontend
    make dev-frontend
-   
+
    # Terminal 2: Node.js Backend
    make dev-backend
-   
+
    # Terminal 3: Python Backend
    make dev-python
-   
+
    # Terminal 4: Celery Worker
    cd backend-python
    source venv/bin/activate
@@ -81,11 +91,13 @@ Create, version, and test LLM prompts visually — like Postman, but for prompts
 #### Manual Setup
 
 1. **Start infrastructure services**
+
    ```bash
    docker-compose up -d
    ```
 
 2. **Set up Frontend**
+
    ```bash
    cd frontend
    npm install
@@ -95,6 +107,7 @@ Create, version, and test LLM prompts visually — like Postman, but for prompts
    ```
 
 3. **Set up Node.js Backend**
+
    ```bash
    cd backend-node
    npm install
@@ -106,6 +119,7 @@ Create, version, and test LLM prompts visually — like Postman, but for prompts
    ```
 
 4. **Set up Python Backend**
+
    ```bash
    cd backend-python
    python -m venv venv
@@ -128,12 +142,14 @@ Create, version, and test LLM prompts visually — like Postman, but for prompts
 Configure the following environment variables:
 
 **Frontend** (`.env.local`):
+
 - `NEXTAUTH_URL` - Frontend URL (default: http://localhost:3000)
 - `NEXTAUTH_SECRET` - Secret for NextAuth.js
 - `NEXT_PUBLIC_API_URL` - Node.js backend URL (default: http://localhost:4000)
 - OAuth provider credentials (optional)
 
 **Node.js Backend** (`.env`):
+
 - `DATABASE_URL` - PostgreSQL connection string
 - `PORT` - Server port (default: 4000)
 - `NEXTAUTH_SECRET` - Secret for NextAuth.js
@@ -141,6 +157,7 @@ Configure the following environment variables:
 - `REDIS_URL` - Redis connection string
 
 **Python Backend** (`.env`):
+
 - `REDIS_URL` - Redis connection string for Celery
 - `NODE_BACKEND_URL` - Node.js backend URL
 - `OPENAI_API_KEY` - OpenAI API key
@@ -197,4 +214,3 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for more details.
 ## 📝 License
 
 MIT
-
