@@ -104,8 +104,8 @@ async def get_task_status(task_id: str):
 @app.post("/api/evaluate")
 async def evaluate_output(
     test_run_id: str,
-    expected_output: Optional[str] = None,
     actual_output: str,
+    expected_output: Optional[str] = None,
     metadata: Optional[Dict[str, Any]] = None,
 ):
     """
