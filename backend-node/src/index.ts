@@ -1,0 +1,263 @@
+import express from "express"
+import cors from "cors"
+import dotenv from "dotenv"
+import { PrismaClient } from "@prisma/client"
+
+dotenv.config()
+
+const app = express()
+const prisma = new PrismaClient()
+
+app.use(cors())
+app.use(express.json())
+
+// Health check
+app.get("/health", (req, res) => {
+  res.json({ status: "ok", timestamp: new Date().toISOString() })
+})
+
+// Prompts routes
+app.get("/api/prompts", async (req, res) => {
+  try {
+    const prompts = await prisma.prompt.findMany({
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            name: true,
+          },
+        },
+      },
+      orderBy: {
+        updatedAt: "desc",
+      },
+    })
+    res.json(prompts)
+  } catch (error) {
+    console.error("Error fetching prompts:", error)
+    res.status(500).json({ error: "Internal server error" })
+  }
+})
+
+app.get("/api/prompts/:id", async (req, res) => {
+  try {
+    const prompt = await prisma.prompt.findUnique({
+      where: { id: req.params.id },
+      include: {
+        versions: {
+          orderBy: { version: "desc" },
+        },
+        user: {
+          select: {
+            id: true,
+            email: true,
+            name: true,
+          },
+        },
+      },
+    })
+
+    if (!prompt) {
+      return res.status(404).json({ error: "Prompt not found" })
+    }
+
+    res.json(prompt)
+  } catch (error) {
+    console.error("Error fetching prompt:", error)
+    res.status(500).json({ error: "Internal server error" })
+  }
+})
+
+app.post("/api/prompts", async (req, res) => {
+  try {
+    const { title, description, content, userId } = req.body
+
+    if (!title || !content || !userId) {
+      return res.status(400).json({ error: "Missing required fields" })
+    }
+
+    const prompt = await prisma.prompt.create({
+      data: {
+        title,
+        description,
+        content,
+        userId,
+        versions: {
+          create: {
+            version: 1,
+            content,
+            createdBy: userId,
+          },
+        },
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            name: true,
+          },
+        },
+      },
+    })
+
+    res.status(201).json(prompt)
+  } catch (error) {
+    console.error("Error creating prompt:", error)
+    res.status(500).json({ error: "Internal server error" })
+  }
+})
+
+app.put("/api/prompts/:id", async (req, res) => {
+  try {
+    const { title, description, content, userId } = req.body
+    const promptId = req.params.id
+
+    const existingPrompt = await prisma.prompt.findUnique({
+      where: { id: promptId },
+    })
+
+    if (!existingPrompt) {
+      return res.status(404).json({ error: "Prompt not found" })
+    }
+
+    // Create new version
+    const newVersion = existingPrompt.version + 1
+
+    const prompt = await prisma.prompt.update({
+      where: { id: promptId },
+      data: {
+        title: title || existingPrompt.title,
+        description: description !== undefined ? description : existingPrompt.description,
+        content,
+        version: newVersion,
+        versions: {
+          create: {
+            version: newVersion,
+            content,
+            createdBy: userId,
+          },
+        },
+      },
+      include: {
+        versions: {
+          orderBy: { version: "desc" },
+        },
+      },
+    })
+
+    res.json(prompt)
+  } catch (error) {
+    console.error("Error updating prompt:", error)
+    res.status(500).json({ error: "Internal server error" })
+  }
+})
+
+app.delete("/api/prompts/:id", async (req, res) => {
+  try {
+    await prisma.prompt.delete({
+      where: { id: req.params.id },
+    })
+
+    res.status(204).send()
+  } catch (error) {
+    console.error("Error deleting prompt:", error)
+    res.status(500).json({ error: "Internal server error" })
+  }
+})
+
+// Test runs routes
+app.get("/api/test-runs", async (req, res) => {
+  try {
+    const testRuns = await prisma.testRun.findMany({
+      include: {
+        prompt: true,
+        user: {
+          select: {
+            id: true,
+            email: true,
+            name: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    })
+    res.json(testRuns)
+  } catch (error) {
+    console.error("Error fetching test runs:", error)
+    res.status(500).json({ error: "Internal server error" })
+  }
+})
+
+app.post("/api/test-runs", async (req, res) => {
+  try {
+    const { promptId, userId, input } = req.body
+
+    if (!promptId || !userId || !input) {
+      return res.status(400).json({ error: "Missing required fields" })
+    }
+
+    const testRun = await prisma.testRun.create({
+      data: {
+        promptId,
+        userId,
+        input,
+        status: "PENDING",
+      },
+      include: {
+        prompt: true,
+      },
+    })
+
+    // TODO: Queue job to Python backend for execution
+    // await queueTestExecution(testRun.id)
+
+    res.status(201).json(testRun)
+  } catch (error) {
+    console.error("Error creating test run:", error)
+    res.status(500).json({ error: "Internal server error" })
+  }
+})
+
+app.get("/api/test-runs/:id", async (req, res) => {
+  try {
+    const testRun = await prisma.testRun.findUnique({
+      where: { id: req.params.id },
+      include: {
+        prompt: true,
+        user: {
+          select: {
+            id: true,
+            email: true,
+            name: true,
+          },
+        },
+      },
+    })
+
+    if (!testRun) {
+      return res.status(404).json({ error: "Test run not found" })
+    }
+
+    res.json(testRun)
+  } catch (error) {
+    console.error("Error fetching test run:", error)
+    res.status(500).json({ error: "Internal server error" })
+  }
+})
+
+const PORT = process.env.PORT || 4000
+
+app.listen(PORT, () => {
+  console.log(`🚀 Server running on http://localhost:${PORT}`)
+})
+
+// Graceful shutdown
+process.on("SIGTERM", async () => {
+  await prisma.$disconnect()
+  process.exit(0)
+})
+

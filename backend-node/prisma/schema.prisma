@@ -1,0 +1,152 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  password      String?   // Nullable for OAuth users
+  image         String?
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  prompts       Prompt[]
+  testRuns      TestRun[]
+  sessions      Session[]
+  accounts      Account[]
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+model Prompt {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  content     Json     // Flexible prompt structure stored as JSON
+  version     Int      @default(1)
+  userId      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  versions   PromptVersion[]
+  testRuns   TestRun[]
+
+  @@map("prompts")
+}
+
+model PromptVersion {
+  id          String   @id @default(cuid())
+  promptId    String
+  version     Int
+  content     Json
+  metadata    Json?    // Additional metadata like tags, LLM config, etc.
+  createdAt   DateTime @default(now())
+  createdBy   String
+
+  prompt      Prompt   @relation(fields: [promptId], references: [id], onDelete: Cascade)
+
+  @@unique([promptId, version])
+  @@map("prompt_versions")
+}
+
+model TestRun {
+  id          String   @id @default(cuid())
+  promptId    String
+  userId      String
+  status      TestRunStatus @default(PENDING)
+  input       Json     // Test input data
+  output      Json?    // LLM output
+  metrics     Json?    // Latency, cost, similarity scores, etc.
+  error       String?  @db.Text
+  createdAt   DateTime @default(now())
+  completedAt DateTime?
+
+  prompt      Prompt   @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("test_runs")
+}
+
+enum TestRunStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+model TestSuite {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  promptId    String
+  testCases   Json     // Array of test cases
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("test_suites")
+}
+
+model EvaluationResult {
+  id          String   @id @default(cuid())
+  testRunId   String   @unique
+  similarity  Float?
+  latency     Int?     // Milliseconds
+  cost        Float?
+  quality     Float?   // Quality score (0-1)
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@map("evaluation_results")
+}
+
