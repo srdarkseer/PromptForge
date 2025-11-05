@@ -1,8 +1,19 @@
+"use client"
+
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { ArrowRight, Sparkles, TestTube, GitBranch } from "lucide-react"
+import { useSession } from "next-auth/react"
+import { useRouter } from "next/navigation"
 
 export default function Home() {
+  const { data: session, status } = useSession()
+  const router = useRouter()
+
+  const handleGetStarted = () => {
+    router.push("/auth/signin")
+  }
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-24">
       <div className="z-10 max-w-5xl w-full items-center justify-between font-mono text-sm">
@@ -17,17 +28,22 @@ export default function Home() {
             Create, version, and test LLM prompts visually — like Postman, but for prompts.
           </p>
           <div className="flex gap-4 justify-center">
-            <Link href="/dashboard">
-              <Button size="lg" className="gap-2">
+            {status === "loading" ? (
+              <Button size="lg" disabled>
+                Loading...
+              </Button>
+            ) : session ? (
+              <Link href="/prompts">
+                <Button size="lg" variant="outline">
+                  Browse Prompts
+                </Button>
+              </Link>
+            ) : (
+              <Button size="lg" className="gap-2" onClick={handleGetStarted}>
                 Get Started
                 <ArrowRight className="h-4 w-4" />
               </Button>
-            </Link>
-            <Link href="/prompts">
-              <Button size="lg" variant="outline">
-                Browse Prompts
-              </Button>
-            </Link>
+            )}
           </div>
         </div>
 

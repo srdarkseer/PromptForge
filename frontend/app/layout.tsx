@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"
 import "./globals.css"
-import Sidebar from "@/components/layout/Sidebar"
+import ConditionalSidebar from "@/components/layout/ConditionalSidebar"
 import SessionProvider from "@/components/providers/SessionProvider"
 
 const inter = Inter({ subsets: ["latin"] })
@@ -20,8 +20,8 @@ export default function RootLayout({
     <html lang="en">
       <body className={inter.className}>
         <SessionProvider>
-          <Sidebar />
-          <main className="lg:ml-64 min-h-screen bg-background">
+          <ConditionalSidebar />
+          <main className="min-h-screen bg-background">
             {children}
           </main>
         </SessionProvider>
