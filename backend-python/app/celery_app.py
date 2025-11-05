@@ -54,9 +54,31 @@ def execute_prompt_task(
 
         # Execute prompt
         self.update_state(state="PROGRESS", meta={"current": 30, "total": 100})
+        
+        # Parse input_data - handle both JSON string and object formats
+        processed_input = input_data
+        if isinstance(input_data, dict) and "text" in input_data:
+            # If input is {"text": "..."}, try to parse the text as JSON
+            import json
+            try:
+                text_content = input_data.get("text", "")
+                if isinstance(text_content, str):
+                    # Try to parse as JSON
+                    parsed = json.loads(text_content)
+                    if isinstance(parsed, dict):
+                        processed_input = parsed
+                    else:
+                        # If not a dict, use as is
+                        processed_input = {"text": text_content}
+                else:
+                    processed_input = input_data
+            except (json.JSONDecodeError, ValueError):
+                # If parsing fails, use the text as is
+                processed_input = input_data
+        
         result = llm_provider.execute(
             prompt_content=prompt_content,
-            input_data=input_data,
+            input_data=processed_input,
             model=model,
             temperature=temperature,
             max_tokens=max_tokens,
