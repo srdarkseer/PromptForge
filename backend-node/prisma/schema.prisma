@@ -14,16 +14,16 @@ model User {
   id            String    @id @default(cuid())
   email         String    @unique
   name          String?
-  password      String?   // Nullable for OAuth users
+  password      String? // Nullable for OAuth users
   image         String?
   emailVerified DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  prompts       Prompt[]
-  testRuns      TestRun[]
-  sessions      Session[]
-  accounts      Account[]
+  prompts  Prompt[]
+  testRuns TestRun[]
+  sessions Session[]
+  accounts Account[]
 
   @@map("users")
 }
@@ -71,48 +71,48 @@ model Prompt {
   id          String   @id @default(cuid())
   title       String
   description String?
-  content     Json     // Flexible prompt structure stored as JSON
+  content     Json // Flexible prompt structure stored as JSON
   version     Int      @default(1)
   userId      String
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  versions   PromptVersion[]
-  testRuns   TestRun[]
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  versions PromptVersion[]
+  testRuns TestRun[]
 
   @@map("prompts")
 }
 
 model PromptVersion {
-  id          String   @id @default(cuid())
-  promptId    String
-  version     Int
-  content     Json
-  metadata    Json?    // Additional metadata like tags, LLM config, etc.
-  createdAt   DateTime @default(now())
-  createdBy   String
+  id        String   @id @default(cuid())
+  promptId  String
+  version   Int
+  content   Json
+  metadata  Json? // Additional metadata like tags, LLM config, etc.
+  createdAt DateTime @default(now())
+  createdBy String
 
-  prompt      Prompt   @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  prompt Prompt @relation(fields: [promptId], references: [id], onDelete: Cascade)
 
   @@unique([promptId, version])
   @@map("prompt_versions")
 }
 
 model TestRun {
-  id          String   @id @default(cuid())
+  id          String        @id @default(cuid())
   promptId    String
   userId      String
   status      TestRunStatus @default(PENDING)
-  input       Json     // Test input data
-  output      Json?    // LLM output
-  metrics     Json?    // Latency, cost, similarity scores, etc.
-  error       String?  @db.Text
-  createdAt   DateTime @default(now())
+  input       Json // Test input data
+  output      Json? // LLM output
+  metrics     Json? // Latency, cost, similarity scores, etc.
+  error       String?       @db.Text
+  createdAt   DateTime      @default(now())
   completedAt DateTime?
 
-  prompt      Prompt   @relation(fields: [promptId], references: [id], onDelete: Cascade)
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prompt Prompt @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("test_runs")
 }
@@ -130,7 +130,7 @@ model TestSuite {
   name        String
   description String?
   promptId    String
-  testCases   Json     // Array of test cases
+  testCases   Json // Array of test cases
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -138,15 +138,14 @@ model TestSuite {
 }
 
 model EvaluationResult {
-  id          String   @id @default(cuid())
-  testRunId   String   @unique
-  similarity  Float?
-  latency     Int?     // Milliseconds
-  cost        Float?
-  quality     Float?   // Quality score (0-1)
-  metadata    Json?
-  createdAt   DateTime @default(now())
+  id         String   @id @default(cuid())
+  testRunId  String   @unique
+  similarity Float?
+  latency    Int? // Milliseconds
+  cost       Float?
+  quality    Float? // Quality score (0-1)
+  metadata   Json?
+  createdAt  DateTime @default(now())
 
   @@map("evaluation_results")
 }
-
