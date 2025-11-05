@@ -271,7 +271,7 @@ app.post("/api/test-runs", async (req, res) => {
           testRun.id,
           prompt.content as any,
           input,
-          "openai", // Default provider, can be made configurable
+          "gemini", // Use Gemini since user has Google API key
           undefined, // Default model
           0.7, // Default temperature
           undefined // Default max tokens
