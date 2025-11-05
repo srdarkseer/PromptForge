@@ -74,8 +74,26 @@ app.post("/api/prompts", async (req, res) => {
   try {
     const { title, description, content, userId } = req.body
 
-    if (!title || !content || !userId) {
-      return res.status(400).json({ error: "Missing required fields" })
+    if (!title || !content) {
+      return res.status(400).json({ error: "Missing required fields: title and content" })
+    }
+
+    // Get or create default user if userId not provided
+    let finalUserId = userId
+    if (!finalUserId) {
+      let defaultUser = await prisma.user.findFirst({
+        where: { email: "default@promptforge.local" },
+      })
+      
+      if (!defaultUser) {
+        defaultUser = await prisma.user.create({
+          data: {
+            email: "default@promptforge.local",
+            name: "Default User",
+          },
+        })
+      }
+      finalUserId = defaultUser.id
     }
 
     const prompt = await prisma.prompt.create({
@@ -83,12 +101,12 @@ app.post("/api/prompts", async (req, res) => {
         title,
         description,
         content,
-        userId,
+        userId: finalUserId,
         versions: {
           create: {
             version: 1,
             content,
-            createdBy: userId,
+            createdBy: finalUserId,
           },
         },
       },
@@ -197,14 +215,32 @@ app.post("/api/test-runs", async (req, res) => {
   try {
     const { promptId, userId, input } = req.body
 
-    if (!promptId || !userId || !input) {
-      return res.status(400).json({ error: "Missing required fields" })
+    if (!promptId || !input) {
+      return res.status(400).json({ error: "Missing required fields: promptId and input" })
+    }
+
+    // Get or create default user if userId not provided
+    let finalUserId = userId
+    if (!finalUserId) {
+      let defaultUser = await prisma.user.findFirst({
+        where: { email: "default@promptforge.local" },
+      })
+      
+      if (!defaultUser) {
+        defaultUser = await prisma.user.create({
+          data: {
+            email: "default@promptforge.local",
+            name: "Default User",
+          },
+        })
+      }
+      finalUserId = defaultUser.id
     }
 
     const testRun = await prisma.testRun.create({
       data: {
         promptId,
-        userId,
+        userId: finalUserId,
         input,
         status: "PENDING",
       },

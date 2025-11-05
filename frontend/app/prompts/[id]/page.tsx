@@ -63,12 +63,11 @@ export default function PromptDetailPage() {
     setSaving(true)
 
     try {
-      const userId = "user-1" // TODO: Get from auth
       await promptsApi.update(params.id as string, {
         title: prompt.title,
         description: prompt.description,
         content: prompt.content,
-        userId,
+        // userId is optional - backend will use existing user
       })
       alert("Prompt updated successfully!")
       loadPrompt()
@@ -88,10 +87,9 @@ export default function PromptDetailPage() {
 
     setTesting(true)
     try {
-      const userId = "user-1" // TODO: Get from auth
       const response = await testRunsApi.create({
         promptId: prompt.id,
-        userId,
+        // userId is optional - backend will create default user if needed
         input: { text: testInput },
       })
 

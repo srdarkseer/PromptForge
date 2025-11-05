@@ -38,9 +38,6 @@ export default function CreatePromptDialog({
     setLoading(true)
 
     try {
-      // For now, use a mock userId - in production, get from session
-      const userId = "user-1" // TODO: Get from auth session
-
       const response = await promptsApi.create({
         title: formData.title,
         description: formData.description || undefined,
@@ -48,7 +45,7 @@ export default function CreatePromptDialog({
           template: formData.template,
           variables: {},
         },
-        userId,
+        // userId is optional - backend will create default user if needed
       })
 
       // Reset form

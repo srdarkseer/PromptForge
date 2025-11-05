@@ -17,13 +17,13 @@ export const promptsApi = {
     title: string
     description?: string
     content: any
-    userId: string
+    userId?: string
   }) => api.post("/api/prompts", data),
   update: (id: string, data: {
     title?: string
     description?: string
     content?: any
-    userId: string
+    userId?: string
   }) => api.put(`/api/prompts/${id}`, data),
   delete: (id: string) => api.delete(`/api/prompts/${id}`),
 }
@@ -34,7 +34,7 @@ export const testRunsApi = {
   getById: (id: string) => api.get(`/api/test-runs/${id}`),
   create: (data: {
     promptId: string
-    userId: string
+    userId?: string
     input: any
   }) => api.post("/api/test-runs", data),
 }
