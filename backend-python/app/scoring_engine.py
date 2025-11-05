@@ -72,6 +72,15 @@ class ScoringEngine:
 
     def _calculate_similarity(self, expected: str, actual: str) -> float:
         """Calculate cosine similarity between expected and actual outputs."""
+        if self.model is None:
+            # Fallback: simple word overlap similarity
+            expected_words = set(expected.lower().split())
+            actual_words = set(actual.lower().split())
+            if len(expected_words) == 0:
+                return 0.0
+            overlap = len(expected_words & actual_words)
+            return float(overlap / len(expected_words))
+        
         try:
             embeddings = self.model.encode([expected, actual])
             similarity = cosine_similarity([embeddings[0]], [embeddings[1]])[0][0]
@@ -79,7 +88,13 @@ class ScoringEngine:
             return float(max(0, min(1, (similarity + 1) / 2)))
         except Exception as e:
             print(f"Error calculating similarity: {e}")
-            return 0.0
+            # Fallback to word overlap
+            expected_words = set(expected.lower().split())
+            actual_words = set(actual.lower().split())
+            if len(expected_words) == 0:
+                return 0.0
+            overlap = len(expected_words & actual_words)
+            return float(overlap / len(expected_words))
 
     def _calculate_quality(self, output: str) -> float:
         """
